@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulador K-Means Reuters C50</title>
+<style>
+  body { font-family: sans-serif; margin: 20px; }
+  #log { background:#111; color:#0f0; padding:10px; height:150px; overflow:auto; font-family:monospace; }
+  .cluster { border:1px solid #ccc; margin:10px 0; padding:10px; border-radius:6px; }
+  .term { display:inline-block; background:#eef; padding:2px 6px; margin:2px; border-radius:4px; }
+  table { border-collapse: collapse; margin-top:10px; }
+  td, th { border:1px solid #999; padding:4px 8px; }
+</style>
+</head>
+<body>
+<h1>Simulador K-Means — Reuters C50</h1>
+<p>Selecione a pasta <code>C50train</code> (ou qualquer pasta com subpastas por autor):</p>
+<input type="file" id="files" webkitdirectory multiple>
+<br><br>
+<label>k = <input type="number" id="k" value="10" min="2" max="50"></label>
+<label>Iterações = <input type="number" id="iter" value="10" min="1" max="50"></label>
+<label>Distância:
+  <select id="dist">
+    <option value="cosine">Cosseno</option>
+    <option value="euclidean">Euclidiana</option>
+  </select>
+</label>
+<button id="run">Executar</button>
+<div id="log"></div>
+<div id="out"></div>
+
+<script>
+// ---------- utilidades ----------
+const log = (m) => { const l = document.getElementById('log'); l.innerHTML += m + '\n'; l.scrollTop = l.scrollHeight; };
+
+// stopwords simples (inglês)
+const STOP = new Set("a an the and or but if then else of to in on at for with by from as is are was were be been being this that these those it its he she they we you i not no do does did have has had will would can could should may might must".split(" "));
+
+function tokenize(text) {
+  return text.toLowerCase()
+    .replace(/[^a-zà-ú\s]/g, ' ')
+    .split(/\s+/)
+    .filter(t => t.length > 2 && !STOP.has(t));
+}
+
+// ---------- leitura dos arquivos ----------
+async function readFiles(fileList) {
+  const docs = [];
+  for (const f of fileList) {
+    if (!f.name.endsWith('.txt') && f.type !== 'text/plain') continue;
+    const text = await f.text();
+    // webkitRelativePath = "C50train/AaronPressman/1.txt"
+    const parts = f.webkitRelativePath.split('/');
+    const author = parts.length >= 3 ? parts[parts.length - 2] : 'desconhecido';
+    docs.push({ author, path: f.webkitRelativePath, text });
+  }
+  return docs;
+}
+
+// ---------- TF-IDF esparso ----------
+function buildTfIdf(docs) {
+  // 1) tokenizar
+  const tokenized = docs.map(d => tokenize(d.text));
+
+  // 2) DF (document frequency)
+  const df = new Map();
+  tokenized.forEach(tokens => {
+    const seen = new Set(tokens);
+    seen.forEach(t => df.set(t, (df.get(t) || 0) + 1));
+  });
+
+  // 3) filtrar termos raros/muito comuns (como -md / -maxDFPercent)
+  const N = docs.length;
+  const vocab = new Map(); // termo -> índice
+  let idx = 0;
+  for (const [t, freq] of df) {
+    if (freq < 2) continue;            // -md 2
+    if (freq / N > 0.85) continue;     // -maxDFPercent 85
+    vocab.set(t, idx++);
+  }
+  log(`Vocabulário: ${vocab.size} termos`);
+
+  // 4) TF-IDF esparso: cada doc = Map(índiceTermo -> peso)
+  const vectors = tokenized.map(tokens => {
+    const tf = new Map();
+    tokens.forEach(t => { if (vocab.has(t)) tf.set(t, (tf.get(t) || 0) + 1); });
+    const vec = new Map();
+    for (const [t, count] of tf) {
+      const idf = Math.log(N / df.get(t));
+      vec.set(vocab.get(t), count * idf);
+    }
+    // normalizar L2
+    let norm = 0;
+    for (const v of vec.values()) norm += v * v;
+    norm = Math.sqrt(norm) || 1;
+    for (const [k, v] of vec) vec.set(k, v / norm);
+    return vec;
+  });
+
+  return { vocab, vectors };
+}
+
+// ---------- distâncias ----------
+function cosine(a, b) {
+  let dot = 0;
+  for (const [k, v] of a) if (b.has(k)) dot += v * b.get(k);
+  return 1 - dot; // distância = 1 - similaridade
+}
+function euclidean(a, b) {
+  let s = 0;
+  const keys = new Set([...a.keys(), ...b.keys()]);
+  for (const k of keys) {
+    const d = (a.get(k) || 0) - (b.get(k) || 0);
+    s += d * d;
+  }
+  return Math.sqrt(s);
+}
+
+// ---------- K-Means ----------
+function kmeans(vectors, k, iters, distFn) {
+  const n = vectors.length;
+  // inicialização aleatória (k-means++)
+  const centroids = [];
+  centroids.push(new Map(vectors[Math.floor(Math.random() * n)]));
+  while (centroids.length < k) {
+    // escolhe ponto com maior distância ao centróide mais próximo
+    let best = -1, bestDist = -1;
+    for (let i = 0; i < n; i++) {
+      let dmin = Infinity;
+      for (const c of centroids) dmin = Math.min(dmin, distFn(vectors[i], c));
+      if (dmin > bestDist) { bestDist = dmin; best = i; }
+    }
+    centroids.push(new Map(vectors[best]));
+  }
+
+  let assignments = new Array(n).fill(0);
+  for (let it = 0; it < iters; it++) {
+    // atribuição
+    let changed = 0;
+    for (let i = 0; i < n; i++) {
+      let best = 0, bestD = Infinity;
+      for (let c = 0; c < k; c++) {
+        const d = distFn(vectors[i], centroids[c]);
+        if (d < bestD) { bestD = d; best = c; }
+      }
+      if (assignments[i] !== best) { assignments[i] = best; changed++; }
+    }
+    // atualização
+    const sums = Array.from({ length: k }, () => new Map());
+    const counts = new Array(k).fill(0);
+    for (let i = 0; i < n; i++) {
+      const c = assignments[i];
+      counts[c]++;
+      for (const [t, v] of vectors[i]) sums[c].set(t, (sums[c].get(t) || 0) + v);
+    }
+    for (let c = 0; c < k; c++) {
+      if (counts[c] === 0) continue;
+      const newC = new Map();
+      for (const [t, v] of sums[c]) newC.set(t, v / counts[c]);
+      centroids[c] = newC;
+    }
+    log(`Iteração ${it + 1}: ${changed} documentos mudaram de cluster`);
+    if (changed === 0) break;
+  }
+  return { centroids, assignments };
+}
+
+// ---------- pureza ----------
+function purity(docs, assignments, k) {
+  const clusters = Array.from({ length: k }, () => new Map());
+  assignments.forEach((c, i) => {
+    const a = docs[i].author;
+    clusters[c].set(a, (clusters[c].get(a) || 0) + 1);
+  });
+  let correct = 0;
+  const detail = clusters.map((m, c) => {
+    let major = '', max = 0, total = 0;
+    for (const [a, n] of m) { total += n; if (n > max) { max = n; major = a; } }
+    correct += max;
+    return { cluster: c, major, max, total, purity: total ? (max / total) : 0 };
+  });
+  return { overall: correct / docs.length, detail };
+}
+
+// ---------- execução ----------
+document.getElementById('run').onclick = async () => {
+  document.getElementById('out').innerHTML = '';
+  document.getElementById('log').innerHTML = '';
+  const files = document.getElementById('files').files;
+  if (!files.length) { alert('Selecione a pasta C50train'); return; }
+
+  log('Lendo arquivos...');
+  const docs = await readFiles(files);
+  log(`Documentos lidos: ${docs.length}`);
+
+  log('Calculando TF-IDF...');
+  const { vocab, vectors } = buildTfIdf(docs);
+
+  const k = +document.getElementById('k').value;
+  const iters = +document.getElementById('iter').value;
+  const distFn = document.getElementById('dist').value === 'cosine' ? cosine : euclidean;
+
+  log(`Executando K-Means (k=${k}, iters=${iters})...`);
+  const t0 = performance.now();
+  const { centroids, assignments } = kmeans(vectors, k, iters, distFn);
+  log(`K-Means concluído em ${(performance.now() - t0).toFixed(0)} ms`);
+
+  // top terms por cluster
+  const invVocab = new Map();
+  for (const [t, i] of vocab) invVocab.set(i, t);
+  const out = document.getElementById('out');
+  for (let c = 0; c < k; c++) {
+    const top = [...centroids[c].entries()]
+      .sort((a, b) => b[1] - a[1]).slice(0, 10)
+      .map(([i, w]) => `${invVocab.get(i)} (${w.toFixed(3)})`);
+    const members = assignments.map((a, i) => a === c ? docs[i] : null).filter(Boolean);
+    const div = document.createElement('div');
+    div.className = 'cluster';
+    div.innerHTML = `<h3>Cluster ${c} — ${members.length} documentos</h3>
+      <div>${top.map(t => `<span class="term">${t}</span>`).join('')}</div>
+      <details><summary>Ver documentos</summary><ul>
+        ${members.slice(0, 20).map(d => `<li>${d.path}</li>`).join('')}
+      </ul></details>`;
+    out.appendChild(div);
+  }
+
+  // pureza
+  const { overall, detail } = purity(docs, assignments, k);
+  let html = `<h2>Pureza geral: ${(overall * 100).toFixed(1)}%</h2>`;
+  html += `<table><tr><th>Cluster</th><th>Autor majoritário</th><th>Docs</th><th>Pureza</th></tr>`;
+  detail.forEach(d => {
+    html += `<tr><td>${d.cluster}</td><td>${d.major}</td><td>${d.max}/${d.total}</td><td>${(d.purity * 100).toFixed(1)}%</td></tr>`;
+  });
+  html += `</table>`;
+  const pdiv = document.createElement('div');
+  pdiv.innerHTML = html;
+  out.appendChild(pdiv);
+};
+</script>
+</body>
+</html>
