@@ -1,0 +1,1282 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador K-Means - Análise de Leitura de Dados</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>/* ============================================
+   ESTILOS GLOBAIS E RESPONSIVOS
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1e40af;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --light: #f3f4f6;
+    --dark: #1f2937;
+    --border: #e5e7eb;
+    --text: #374151;
+    --text-light: #9ca3af;
+    --radius: 8px;
+    --transition: all 0.3s ease;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.6;
+    color: var(--text);
+    background: #fff;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ============================================
+   NAVEGAÃ‡ÃƒO RESPONSIVA
+   ============================================ */
+
+.navbar {
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 20px;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.nav-menu {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+
+.nav-link {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.nav-link:hover {
+    color: var(--primary);
+}
+
+.hamburger {
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+    gap: 5px;
+}
+
+.hamburger span {
+    width: 25px;
+    height: 3px;
+    background: var(--dark);
+    border-radius: 2px;
+    transition: var(--transition);
+}
+
+/* ============================================
+   SEÃ‡ÃƒO HERÃ“I
+   ============================================ */
+
+.hero {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 8rem 20px;
+    text-align: center;
+}
+
+.hero-content h1 {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.hero-content p {
+    font-size: 1.3rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+/* ============================================
+   BOTÃ•ES
+   ============================================ */
+
+.btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-success:hover {
+    background: #059669;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.btn-block {
+    display: block;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+/* ============================================
+   SEÃ‡ÃƒO SOBRE
+   ============================================ */
+
+.about {
+    padding: 4rem 20px;
+    background: var(--light);
+}
+
+.about h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 3rem;
+    color: var(--dark);
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.about-card {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--radius);
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: var(--transition);
+}
+
+.about-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.about-card i {
+    font-size: 2.5rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+
+.about-card h3 {
+    margin-bottom: 1rem;
+    color: var(--dark);
+}
+
+.about-card p {
+    color: var(--text-light);
+    line-height: 1.8;
+}
+
+/* ============================================
+   SEÃ‡ÃƒO SIMULADOR
+   ============================================ */
+
+.simulator {
+    padding: 4rem 20px;
+    background: white;
+}
+
+.simulator h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    color: var(--dark);
+}
+
+.simulator-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.control-panel,
+.log-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.control-panel h3,
+.log-panel h3 {
+    margin-bottom: 1.5rem;
+    color: var(--dark);
+    font-size: 1.3rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+label i {
+    margin-right: 0.5rem;
+    color: var(--primary);
+}
+
+input[type="text"],
+input[type="number"],
+input[type="file"],
+select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="file"]:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+small {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--text-light);
+    font-size: 0.85rem;
+}
+
+#log {
+    background: #0f1419;
+    color: #10b981;
+    padding: 1rem;
+    border-radius: var(--radius);
+    height: 300px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    border: 1px solid var(--border);
+}
+
+/* ============================================
+   RESULTADOS
+   ============================================ */
+
+.results {
+    margin-top: 2rem;
+}
+
+.cluster {
+    background: white;
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.cluster h3 {
+    color: var(--dark);
+    margin-bottom: 1rem;
+}
+
+.term {
+    display: inline-block;
+    background: #dbeafe;
+    color: var(--primary-dark);
+    padding: 4px 10px;
+    margin: 4px 4px 4px 0;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+details {
+    margin-top: 1rem;
+}
+
+summary {
+    cursor: pointer;
+    color: var(--primary);
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+summary:hover {
+    color: var(--primary-dark);
+}
+
+details > ul {
+    margin: 1rem 0 0 1.5rem;
+    color: var(--text-light);
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+details > ul li {
+    margin: 0.3rem 0;
+    list-style-position: inside;
+}
+
+/* ============================================
+   TABELAS
+   ============================================ */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    background: var(--light);
+    font-weight: 600;
+    color: var(--dark);
+}
+
+tr:hover {
+    background: var(--light);
+}
+
+/* ============================================
+   DOCUMENTAÃ‡ÃƒO
+   ============================================ */
+
+.documentation {
+    padding: 4rem 20px;
+    background: var(--light);
+}
+
+.documentation h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 3rem;
+    color: var(--dark);
+}
+
+.docs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.doc-card {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: var(--transition);
+}
+
+.doc-card:hover {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    transform: translateY(-3px);
+}
+
+.doc-card h3 {
+    color: var(--primary);
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+}
+
+.doc-card i {
+    margin-right: 0.5rem;
+}
+
+.doc-card ol,
+.doc-card ul {
+    margin-left: 1.5rem;
+    color: var(--text);
+}
+
+.doc-card li {
+    margin: 0.5rem 0;
+    line-height: 1.6;
+}
+
+.doc-card strong {
+    color: var(--dark);
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+
+.footer {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: 2rem 20px;
+    margin-top: 4rem;
+}
+
+.footer i {
+    color: var(--danger);
+}
+
+/* ============================================
+   RESPONSIVIDADE
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Hamburger Menu */
+    .hamburger {
+        display: flex;
+    }
+
+    .nav-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: white;
+        flex-direction: column;
+        gap: 0;
+        padding: 1rem 0;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .nav-menu.active {
+        display: flex;
+    }
+
+    .nav-link {
+        display: block;
+        padding: 0.75rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* HerÃ³i */
+    .hero {
+        padding: 4rem 20px;
+    }
+
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+
+    .hero-content p {
+        font-size: 1.1rem;
+    }
+
+    /* Grid responsivo */
+    .about-grid,
+    .docs-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about h2,
+    .documentation h2,
+    .simulator h2 {
+        font-size: 2rem;
+    }
+
+    /* Simulador */
+    .simulator-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    #log {
+        height: 200px;
+    }
+
+    /* Tabelas responsivas */
+    table {
+        font-size: 0.9rem;
+    }
+
+    th, td {
+        padding: 8px 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .nav-brand {
+        font-size: 1.2rem;
+    }
+
+    .nav-brand span {
+        display: none;
+    }
+
+    .hero-content h1 {
+        font-size: 1.5rem;
+    }
+
+    .hero-content p {
+        font-size: 1rem;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        font-size: 0.9rem;
+    }
+
+    .cluster {
+        padding: 1rem;
+    }
+
+    .term {
+        font-size: 0.75rem;
+        padding: 3px 8px;
+    }
+
+    table {
+        font-size: 0.8rem;
+    }
+
+    th, td {
+        padding: 6px 8px;
+    }
+}
+
+/* ============================================
+   ANIMAÃ‡Ã•ES
+   ============================================ */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.about-card,
+.doc-card,
+.cluster {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Scroll bar customizado */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--light);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-light);
+}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-chart-network"></i>
+                <span>Simulador K-Means</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#inicio" class="nav-link">Início</a></li>
+                <li><a href="#sobre" class="nav-link">Sobre</a></li>
+                <li><a href="#simulador" class="nav-link">Simulador</a></li>
+                <li><a href="#docs" class="nav-link">Documentação</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section id="inicio" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Simulador K-Means para Análise de Textos</h1>
+                <p>Explore o algoritmo de clustering K-Means com o dataset Reuters C50</p>
+                <a href="#simulador" class="btn btn-primary">Começar Simulação</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="sobre" class="about">
+        <div class="container">
+            <h2>O que é Este Projeto?</h2>
+            <div class="about-grid">
+                <div class="about-card">
+                    <i class="fas fa-database"></i>
+                    <h3>Leitura de Dados</h3>
+                    <p>Carrega automaticamente documentos de texto do dataset Reuters C50, processando centenas de arquivos estruturados por autor.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fas fa-cogs"></i>
+                    <h3>Processamento</h3>
+                    <p>Implementa TF-IDF esparso com normalização L2, tokenização e remoção de stopwords para representação vetorial eficiente.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fas fa-brain"></i>
+                    <h3>Machine Learning</h3>
+                    <p>Executa o algoritmo K-Means com inicialização k-means++ e suporta distâncias cosseno e euclidiana.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>Avaliação</h3>
+                    <p>Calcula métricas de pureza para avaliar a qualidade do clustering baseado na classificação de autores.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="simulador" class="simulator">
+        <div class="container">
+            <h2>Simulador Interativo</h2>
+            
+            <div class="simulator-wrapper">
+                <div class="control-panel">
+                    <h3>Configurações</h3>
+                    
+                    <div class="form-group">
+                        <label for="files">
+                            <i class="fas fa-folder-open"></i>
+                            Selecione a pasta C50train
+                        </label>
+                        <input type="file" id="files" webkitdirectory multiple>
+                        <small>Selecione a pasta raiz que contém subpastas por autor</small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="k">
+                                <i class="fas fa-hashtag"></i>
+                                Número de Clusters (k)
+                            </label>
+                            <input type="number" id="k" value="10" min="2" max="50">
+                            <small>Entre 2 e 50 clusters</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="iter">
+                                <i class="fas fa-repeat"></i>
+                                Número de Iterações
+                            </label>
+                            <input type="number" id="iter" value="10" min="1" max="50">
+                            <small>Entre 1 e 50 iterações</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dist">
+                            <i class="fas fa-ruler"></i>
+                            Métrica de Distância
+                        </label>
+                        <select id="dist">
+                            <option value="cosine">Cosseno (recomendado para textos)</option>
+                            <option value="euclidean">Euclidiana</option>
+                        </select>
+                        <small>Escolha a métrica apropriada para o tipo de dado</small>
+                    </div>
+
+                    <button id="run" class="btn btn-success btn-block">
+                        <i class="fas fa-play"></i> Executar Simulação
+                    </button>
+                </div>
+
+                <div class="log-panel">
+                    <h3>Console de Execução</h3>
+                    <div id="log" class="log-output"></div>
+                </div>
+            </div>
+
+            <div id="out" class="results"></div>
+        </div>
+    </section>
+
+    <section id="docs" class="documentation">
+        <div class="container">
+            <h2>Documentação Técnica</h2>
+            
+            <div class="docs-grid">
+                <div class="doc-card">
+                    <h3><i class="fas fa-book"></i> Pipeline de Processamento</h3>
+                    <ol>
+                        <li><strong>Leitura:</strong> Carrega arquivos .txt do dataset</li>
+                        <li><strong>Tokenização:</strong> Divide texto em palavras e remove especiais</li>
+                        <li><strong>Filtragem:</strong> Remove stopwords e palavras muito curtas</li>
+                        <li><strong>TF-IDF:</strong> Calcula peso de cada termo (esparso)</li>
+                        <li><strong>Normalização:</strong> L2 normalization para comparabilidade</li>
+                        <li><strong>Clustering:</strong> K-Means com k-means++ initialization</li>
+                        <li><strong>Avaliação:</strong> Calcula pureza usando labels de autores</li>
+                    </ol>
+                </div>
+
+                <div class="doc-card">
+                    <h3><i class="fas fa-cogs"></i> Conceitos Principais</h3>
+                    <ul>
+                        <li><strong>TF-IDF:</strong> Term Frequency × Inverse Document Frequency</li>
+                        <li><strong>Esparso:</strong> Apenas termos relevantes são armazenados</li>
+                        <li><strong>Cosseno:</strong> Similaridade entre vetores (ideal para textos)</li>
+                        <li><strong>Euclidiana:</strong> Distância geométrica tradicional</li>
+                        <li><strong>k-means++:</strong> Inicialização inteligente dos centroides</li>
+                        <li><strong>Pureza:</strong> Métrica de qualidade do clustering</li>
+                    </ul>
+                </div>
+
+                <div class="doc-card">
+                    <h3><i class="fas fa-code"></i> Parâmetros de Filtragem</h3>
+                    <table>
+                        <tr>
+                            <th>Parâmetro</th>
+                            <th>Valor</th>
+                            <th>Descrição</th>
+                        </tr>
+                        <tr>
+                            <td>Comprimento mín.</td>
+                            <td>3 caracteres</td>
+                            <td>Palavras com menos caracteres são ignoradas</td>
+                        </tr>
+                        <tr>
+                            <td>Min Document Freq</td>
+                            <td>2 docs</td>
+                            <td>Termo deve aparecer em pelo menos 2 documentos</td>
+                        </tr>
+                        <tr>
+                            <td>Max DF Percent</td>
+                            <td>85%</td>
+                            <td>Termo não pode aparecer em mais de 85% dos docs</td>
+                        </tr>
+                        <tr>
+                            <td>Stopwords</td>
+                            <td>~40 palavras</td>
+                            <td>Artigos, preposições e palavras comuns removidas</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="doc-card">
+                    <h3><i class="fas fa-chart-line"></i> Interpretando Resultados</h3>
+                    <ul>
+                        <li><strong>Top Terms:</strong> Palavras mais relevantes do cluster</li>
+                        <li><strong>Pesos (números):</strong> Importância TF-IDF de cada termo</li>
+                        <li><strong>Pureza %:</strong> Porcentagem de documentos "corretos" no cluster</li>
+                        <li><strong>Pureza Geral:</strong> Média ponderada de todas as purezas</li>
+                        <li>Maior pureza = melhor separação por autor</li>
+                    </ul>
+                </div>
+
+                <div class="doc-card">
+                    <h3><i class="fas fa-info-circle"></i> Dataset Reuters C50</h3>
+                    <ul>
+                        <li><strong>Documentos:</strong> ~2.500 artigos de notícias</li>
+                        <li><strong>Autores:</strong> 50 jornalistas diferentes</li>
+                        <li><strong>Docs por autor:</strong> ~50 artigos cada</li>
+                        <li><strong>Idioma:</strong> Inglês</li>
+                        <li><strong>Formato:</strong> Texto plano (.txt)</li>
+                        <li><strong>Período:</strong> Anos 1996-1997</li>
+                    </ul>
+                </div>
+
+                <div class="doc-card">
+                    <h3><i class="fas fa-lightbulb"></i> Dicas de Uso</h3>
+                    <ul>
+                        <li>Use <strong>k=10 a 15</strong> para bons resultados iniciais</li>
+                        <li>Distância <strong>Cosseno</strong> é melhor para textos</li>
+                        <li>Aumente <strong>iterações</strong> se não convergir</li>
+                        <li>Maior <strong>pureza</strong> significa clusters mais homogêneos</li>
+                        <li>Baixa pureza pode indicar k inadequado</li>
+                        <li>Experimente com diferentes valores de k</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Simulador K-Means. Projeto educacional de leitura de dados.</p>
+            <p>Desenvolvido com <i class="fas fa-heart"></i> para fins acadêmicos.</p>
+        </div>
+    </footer>
+
+    <script>// ============================================
+// SIMULADOR K-MEANS - VERSÃƒO RESPONSIVA
+// ============================================
+
+// Menu responsivo
+function setupResponsiveMenu() {
+    const hamburger = document.querySelector('.hamburger');
+    const navMenu = document.querySelector('.nav-menu');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    hamburger.addEventListener('click', () => {
+        navMenu.classList.toggle('active');
+    });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            navMenu.classList.remove('active');
+        });
+    });
+}
+
+// ============================================
+// SIMULADOR K-MEANS
+// ============================================
+
+const log = (m) => {
+    const l = document.getElementById('log');
+    l.innerHTML += m + '\n';
+    l.scrollTop = l.scrollHeight;
+};
+
+// Stopwords em inglÃªs
+const STOP = new Set(
+    "a an the and or but if then else of to in on at for with by from as is are was were be been being this that these those it its he she they we you i not no do does did have has had will would can could should may might must".split(" ")
+);
+
+function tokenize(text) {
+    return text.toLowerCase()
+        .replace(/[^a-zÃ -Ãº\s]/g, ' ')
+        .split(/\s+/)
+        .filter(t => t.length > 2 && !STOP.has(t));
+}
+
+// Leitura de arquivos
+async function readFiles(fileList) {
+    const docs = [];
+    for (const f of fileList) {
+        if (!f.name.endsWith('.txt') && f.type !== 'text/plain') continue;
+        try {
+            const text = await f.text();
+            const parts = f.webkitRelativePath.split('/');
+            const author = parts.length >= 3 ? parts[parts.length - 2] : 'desconhecido';
+            docs.push({ author, path: f.webkitRelativePath, text });
+        } catch (e) {
+            console.error('Erro ao ler arquivo:', f.name, e);
+        }
+    }
+    return docs;
+}
+
+// TF-IDF esparso
+function buildTfIdf(docs) {
+    log('ðŸ“Š Tokenizando documentos...');
+    const tokenized = docs.map(d => tokenize(d.text));
+
+    log('ðŸ“ˆ Calculando frequÃªncias...');
+    const df = new Map();
+    tokenized.forEach(tokens => {
+        const seen = new Set(tokens);
+        seen.forEach(t => df.set(t, (df.get(t) || 0) + 1));
+    });
+
+    log('ðŸ” Filtrando termos...');
+    const N = docs.length;
+    const vocab = new Map();
+    let idx = 0;
+    for (const [t, freq] of df) {
+        if (freq < 2) continue;
+        if (freq / N > 0.85) continue;
+        vocab.set(t, idx++);
+    }
+    log(`âœ… VocabulÃ¡rio: ${vocab.size} termos Ãºnicos`);
+
+    log('ðŸ”¢ Calculando TF-IDF...');
+    const vectors = tokenized.map(tokens => {
+        const tf = new Map();
+        tokens.forEach(t => { 
+            if (vocab.has(t)) tf.set(t, (tf.get(t) || 0) + 1); 
+        });
+        
+        const vec = new Map();
+        for (const [t, count] of tf) {
+            const idf = Math.log(N / df.get(t));
+            vec.set(vocab.get(t), count * idf);
+        }
+
+        // NormalizaÃ§Ã£o L2
+        let norm = 0;
+        for (const v of vec.values()) norm += v * v;
+        norm = Math.sqrt(norm) || 1;
+        for (const [k, v] of vec) vec.set(k, v / norm);
+        
+        return vec;
+    });
+
+    log(`âœ… Vetores normalizados: ${vectors.length} documentos`);
+    return { vocab, vectors };
+}
+
+// MÃ©tricas de distÃ¢ncia
+function cosine(a, b) {
+    let dot = 0;
+    for (const [k, v] of a) {
+        if (b.has(k)) dot += v * b.get(k);
+    }
+    return 1 - dot;
+}
+
+function euclidean(a, b) {
+    let s = 0;
+    const keys = new Set([...a.keys(), ...b.keys()]);
+    for (const k of keys) {
+        const d = (a.get(k) || 0) - (b.get(k) || 0);
+        s += d * d;
+    }
+    return Math.sqrt(s);
+}
+
+// K-Means com k-means++
+function kmeans(vectors, k, iters, distFn) {
+    const n = vectors.length;
+    
+    // InicializaÃ§Ã£o k-means++
+    log(`ðŸŒ± Inicializando centroides com k-means++...`);
+    const centroids = [];
+    centroids.push(new Map(vectors[Math.floor(Math.random() * n)]));
+    
+    while (centroids.length < k) {
+        let best = -1, bestDist = -1;
+        for (let i = 0; i < n; i++) {
+            let dmin = Infinity;
+            for (const c of centroids) {
+                dmin = Math.min(dmin, distFn(vectors[i], c));
+            }
+            if (dmin > bestDist) { 
+                bestDist = dmin; 
+                best = i; 
+            }
+        }
+        centroids.push(new Map(vectors[best]));
+    }
+    log(`âœ… ${k} centroides inicializados`);
+
+    let assignments = new Array(n).fill(0);
+    
+    log(`\nâš™ï¸  Executando K-Means (${iters} iteraÃ§Ãµes)...\n`);
+    
+    for (let it = 0; it < iters; it++) {
+        // AtribuiÃ§Ã£o
+        let changed = 0;
+        for (let i = 0; i < n; i++) {
+            let best = 0, bestD = Infinity;
+            for (let c = 0; c < k; c++) {
+                const d = distFn(vectors[i], centroids[c]);
+                if (d < bestD) { 
+                    bestD = d; 
+                    best = c; 
+                }
+            }
+            if (assignments[i] !== best) { 
+                assignments[i] = best; 
+                changed++; 
+            }
+        }
+
+        // AtualizaÃ§Ã£o de centroides
+        const sums = Array.from({ length: k }, () => new Map());
+        const counts = new Array(k).fill(0);
+        for (let i = 0; i < n; i++) {
+            const c = assignments[i];
+            counts[c]++;
+            for (const [t, v] of vectors[i]) {
+                sums[c].set(t, (sums[c].get(t) || 0) + v);
+            }
+        }
+
+        for (let c = 0; c < k; c++) {
+            if (counts[c] === 0) continue;
+            const newC = new Map();
+            for (const [t, v] of sums[c]) {
+                newC.set(t, v / counts[c]);
+            }
+            centroids[c] = newC;
+        }
+
+        const convergence = ((1 - changed/n) * 100).toFixed(1);
+        log(`ðŸ”„ IteraÃ§Ã£o ${it + 1}/${iters}: ${changed} docs mudaram | ConvergÃªncia: ${convergence}%`);
+        
+        if (changed === 0) {
+            log(`âœ… Algoritmo convergiu na iteraÃ§Ã£o ${it + 1}!`);
+            break;
+        }
+    }
+
+    return { centroids, assignments };
+}
+
+// CÃ¡lculo de pureza
+function purity(docs, assignments, k) {
+    const clusters = Array.from({ length: k }, () => new Map());
+    assignments.forEach((c, i) => {
+        const a = docs[i].author;
+        clusters[c].set(a, (clusters[c].get(a) || 0) + 1);
+    });
+
+    let correct = 0;
+    const detail = clusters.map((m, c) => {
+        let major = '', max = 0, total = 0;
+        for (const [a, n] of m) { 
+            total += n; 
+            if (n > max) { 
+                max = n; 
+                major = a; 
+            } 
+        }
+        correct += max;
+        return { 
+            cluster: c, 
+            major, 
+            max, 
+            total, 
+            purity: total ? (max / total) : 0 
+        };
+    });
+
+    return { 
+        overall: correct / docs.length, 
+        detail 
+    };
+}
+
+// RenderizaÃ§Ã£o de resultados
+function renderResults(docs, centroids, assignments, vocab, k, overallPurity, purityDetail) {
+    const invVocab = new Map();
+    for (const [t, i] of vocab) {
+        invVocab.set(i, t);
+    }
+
+    const out = document.getElementById('out');
+
+    // SeÃ§Ã£o de pureza
+    const purityPercent = (overallPurity * 100).toFixed(1);
+    const purityColor = purityPercent > 70 ? '#10b981' : purityPercent > 40 ? '#f59e0b' : '#ef4444';
+    
+    let purityHtml = `
+        <div style="background: linear-gradient(135deg, ${purityColor}20 0%, ${purityColor}10 100%); 
+                    border-left: 4px solid ${purityColor}; 
+                    padding: 1.5rem; 
+                    border-radius: 8px; 
+                    margin-bottom: 2rem;">
+            <h2 style="color: ${purityColor}; margin-bottom: 0.5rem;">ðŸ“Š Pureza Geral: ${purityPercent}%</h2>
+            <p style="color: #666; margin: 0;">
+                ${purityPercent > 70 ? 'âœ… Excelente clustering!' : purityPercent > 40 ? 'âš ï¸ Clustering aceitÃ¡vel' : 'âŒ Clustering fraco - tente aumentar k'}
+            </p>
+        </div>
+    `;
+
+    // Tabela de pureza
+    purityHtml += `
+        <table>
+            <thead>
+                <tr style="background: #f3f4f6;">
+                    <th style="color: #1f2937; font-weight: 600;">Cluster</th>
+                    <th style="color: #1f2937; font-weight: 600;">Autor MajoritÃ¡rio</th>
+                    <th style="color: #1f2937; font-weight: 600;">Docs</th>
+                    <th style="color: #1f2937; font-weight: 600;">Pureza</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    purityDetail.forEach(d => {
+        const purityPercent = (d.purity * 100).toFixed(1);
+        purityHtml += `
+            <tr>
+                <td style="color: #2563eb; font-weight: 600;">${d.cluster}</td>
+                <td>${d.major || 'N/A'}</td>
+                <td>${d.max}/${d.total}</td>
+                <td><strong style="color: ${d.purity > 0.7 ? '#10b981' : '#f59e0b'};">${purityPercent}%</strong></td>
+            </tr>
+        `;
+    });
+
+    purityHtml += `</tbody></table>`;
+    
+    const purityDiv = document.createElement('div');
+    purityDiv.innerHTML = purityHtml;
+    out.appendChild(purityDiv);
+
+    // Clusters
+    log(`\nðŸ“ Renderizando ${k} clusters...`);
+    
+    for (let c = 0; c < k; c++) {
+        const top = [...centroids[c].entries()]
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 10)
+            .map(([i, w]) => `${invVocab.get(i)} (${w.toFixed(3)})`);
+
+        const members = assignments
+            .map((a, i) => a === c ? docs[i] : null)
+            .filter(Boolean);
+
+        const div = document.createElement('div');
+        div.className = 'cluster';
+        
+        const membersList = members.slice(0, 20)
+            .map(d => `<li>${d.path}</li>`)
+            .join('');
+
+        div.innerHTML = `
+            <h3>ðŸŽ¯ Cluster ${c} â€” ${members.length} documentos</h3>
+            <div style="margin: 1rem 0;">
+                ${top.map(t => `<span class="term">${t}</span>`).join('')}
+            </div>
+            <details>
+                <summary>ðŸ“„ Ver documentos (mostrando 20 de ${members.length})</summary>
+                <ul style="margin-left: 1.5rem; list-style: none; padding-left: 0;">
+                    ${membersList}
+                </ul>
+            </details>
+        `;
+        out.appendChild(div);
+    }
+
+    log(`\nâœ… SimulaÃ§Ã£o concluÃ­da com sucesso!`);
+}
+
+// Handler principal
+document.getElementById('run').onclick = async () => {
+    document.getElementById('out').innerHTML = '';
+    document.getElementById('log').innerHTML = '';
+
+    const files = document.getElementById('files').files;
+    if (!files.length) {
+        alert('âŒ Por favor, selecione a pasta C50train');
+        return;
+    }
+
+    try {
+        log('ðŸš€ Iniciando simulaÃ§Ã£o...\n');
+        log('ðŸ“‚ Lendo arquivos...');
+        const docs = await readFiles(files);
+        
+        if (docs.length === 0) {
+            log('âŒ Nenhum arquivo .txt encontrado!');
+            return;
+        }
+
+        log(`âœ… ${docs.length} documentos lidos`);
+
+        log('\nðŸ”§ PrÃ©-processamento de texto...');
+        const { vocab, vectors } = buildTfIdf(docs);
+
+        const k = +document.getElementById('k').value;
+        const iters = +document.getElementById('iter').value;
+        const distFn = document.getElementById('dist').value === 'cosine' ? cosine : euclidean;
+        const distName = document.getElementById('dist').value === 'cosine' ? 'Cosseno' : 'Euclidiana';
+
+        const t0 = performance.now();
+        const { centroids, assignments } = kmeans(vectors, k, iters, distFn);
+        const duration = (performance.now() - t0).toFixed(0);
+
+        log(`\nâ±ï¸  Tempo total: ${duration}ms`);
+
+        log('\nðŸ† Calculando mÃ©tricas...');
+        const { overall, detail } = purity(docs, assignments, k);
+
+        log('ðŸŽ¨ Renderizando resultados...');
+        renderResults(docs, centroids, assignments, vocab, k, overall, detail);
+
+    } catch (error) {
+        log(`\nâŒ Erro: ${error.message}`);
+        console.error(error);
+    }
+};
+
+// InicializaÃ§Ã£o
+document.addEventListener('DOMContentLoaded', () => {
+    setupResponsiveMenu();
+    log('âœ… Simulador pronto! Selecione a pasta C50train e clique em "Executar"');
+});
+    </script>
+</body>
+</html>
