@@ -2,7 +2,26 @@
 
 Um simulador interativo e responsivo do algoritmo **K-Means** para análise de clustering de documentos de texto usando o dataset **Reuters C50**.
 
-**🔗 Acesse o site:** [https://gledisonandrade.github.io/simulador-de-leitura-de-dados/](https://gledisonandrade.github.io/simulador-de-leitura-de-dados/)
+**🔗 Acesse o site:** [https://gledisonandrade.github.io/simulador-de-leitura-de-dados/simulador-completo.html](https://gledisonandrade.github.io/simulador-de-leitura-de-dados/simulador-completo.html)
+
+---
+
+## ⚡ NOVO: Arquivo Autocontido (HTML Único)
+
+✨ **Versão simplificada que funciona sem dependências!**
+
+📥 **Arquivo:** [`simulador-completo.html`](simulador-completo.html) (35.5 KB)
+- ✅ HTML + CSS + JavaScript tudo em um único arquivo
+- ✅ Sem pastas `css/` ou `js/` necessárias
+- ✅ 100% funcional offline
+- ✅ Responsivo (mobile, tablet, desktop)
+
+**Para usar:**
+1. Baixe o arquivo `simulador-completo.html`
+2. Abra com seu navegador (Chrome, Firefox, Edge)
+3. Pronto! Funciona imediatamente!
+
+👉 **[Leia o guia de download completo →](GUIA_DOWNLOAD.md)**
 
 ---
 

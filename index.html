@@ -1,249 +1,55 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador K-Means - Análise de Leitura de Dados</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta http-equiv="refresh" content="0;url=simulador-completo.html">
+    <title>Simulador K-Means - Redirecionando...</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            color: white;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        a {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 12px 24px;
+            background: white;
+            color: #2563eb;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+    </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <i class="fas fa-chart-network"></i>
-                <span>Simulador K-Means</span>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="#inicio" class="nav-link">Início</a></li>
-                <li><a href="#sobre" class="nav-link">Sobre</a></li>
-                <li><a href="#simulador" class="nav-link">Simulador</a></li>
-                <li><a href="#docs" class="nav-link">Documentação</a></li>
-            </ul>
-            <div class="hamburger">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-        </div>
-    </nav>
-
-    <!-- SEÇÃO INÍCIO -->
-    <section id="inicio" class="hero">
-        <div class="container">
-            <div class="hero-content">
-                <h1>Simulador K-Means para Análise de Textos</h1>
-                <p>Explore o algoritmo de clustering K-Means com o dataset Reuters C50</p>
-                <a href="#simulador" class="btn btn-primary">Começar Simulação</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- SEÇÃO SOBRE -->
-    <section id="sobre" class="about">
-        <div class="container">
-            <h2>O que é Este Projeto?</h2>
-            <div class="about-grid">
-                <div class="about-card">
-                    <i class="fas fa-database"></i>
-                    <h3>Leitura de Dados</h3>
-                    <p>Carrega automaticamente documentos de texto do dataset Reuters C50, processando centenas de arquivos estruturados por autor.</p>
-                </div>
-                <div class="about-card">
-                    <i class="fas fa-cogs"></i>
-                    <h3>Processamento</h3>
-                    <p>Implementa TF-IDF esparso com normalização L2, tokenização e remoção de stopwords para representação vetorial eficiente.</p>
-                </div>
-                <div class="about-card">
-                    <i class="fas fa-brain"></i>
-                    <h3>Machine Learning</h3>
-                    <p>Executa o algoritmo K-Means com inicialização k-means++ e suporta distâncias cosseno e euclidiana.</p>
-                </div>
-                <div class="about-card">
-                    <i class="fas fa-chart-bar"></i>
-                    <h3>Avaliação</h3>
-                    <p>Calcula métricas de pureza para avaliar a qualidade do clustering baseado na classificação de autores.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- SEÇÃO SIMULADOR -->
-    <section id="simulador" class="simulator">
-        <div class="container">
-            <h2>Simulador Interativo</h2>
-            
-            <div class="simulator-wrapper">
-                <!-- Painel de Controle -->
-                <div class="control-panel">
-                    <h3>Configurações</h3>
-                    
-                    <div class="form-group">
-                        <label for="files">
-                            <i class="fas fa-folder-open"></i>
-                            Selecione a pasta C50train
-                        </label>
-                        <input type="file" id="files" webkitdirectory multiple>
-                        <small>Selecione a pasta raiz que contém subpastas por autor</small>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="k">
-                                <i class="fas fa-hashtag"></i>
-                                Número de Clusters (k)
-                            </label>
-                            <input type="number" id="k" value="10" min="2" max="50">
-                            <small>Entre 2 e 50 clusters</small>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="iter">
-                                <i class="fas fa-repeat"></i>
-                                Número de Iterações
-                            </label>
-                            <input type="number" id="iter" value="10" min="1" max="50">
-                            <small>Entre 1 e 50 iterações</small>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="dist">
-                            <i class="fas fa-ruler"></i>
-                            Métrica de Distância
-                        </label>
-                        <select id="dist">
-                            <option value="cosine">Cosseno (recomendado para textos)</option>
-                            <option value="euclidean">Euclidiana</option>
-                        </select>
-                        <small>Escolha a métrica apropriada para o tipo de dado</small>
-                    </div>
-
-                    <button id="run" class="btn btn-success btn-block">
-                        <i class="fas fa-play"></i> Executar Simulação
-                    </button>
-                </div>
-
-                <!-- Painel de Logs -->
-                <div class="log-panel">
-                    <h3>Console de Execução</h3>
-                    <div id="log" class="log-output"></div>
-                </div>
-            </div>
-
-            <!-- Resultados -->
-            <div id="out" class="results"></div>
-        </div>
-    </section>
-
-    <!-- SEÇÃO DOCUMENTAÇÃO -->
-    <section id="docs" class="documentation">
-        <div class="container">
-            <h2>Documentação Técnica</h2>
-            
-            <div class="docs-grid">
-                <div class="doc-card">
-                    <h3><i class="fas fa-book"></i> Pipeline de Processamento</h3>
-                    <ol>
-                        <li><strong>Leitura:</strong> Carrega arquivos .txt do dataset</li>
-                        <li><strong>Tokenização:</strong> Divide texto em palavras e remove especiais</li>
-                        <li><strong>Filtragem:</strong> Remove stopwords e palavras muito curtas</li>
-                        <li><strong>TF-IDF:</strong> Calcula peso de cada termo (esparso)</li>
-                        <li><strong>Normalização:</strong> L2 normalization para comparabilidade</li>
-                        <li><strong>Clustering:</strong> K-Means com k-means++ initialization</li>
-                        <li><strong>Avaliação:</strong> Calcula pureza usando labels de autores</li>
-                    </ol>
-                </div>
-
-                <div class="doc-card">
-                    <h3><i class="fas fa-cogs"></i> Conceitos Principais</h3>
-                    <ul>
-                        <li><strong>TF-IDF:</strong> Term Frequency × Inverse Document Frequency</li>
-                        <li><strong>Esparso:</strong> Apenas termos relevantes são armazenados</li>
-                        <li><strong>Cosseno:</strong> Similaridade entre vetores (ideal para textos)</li>
-                        <li><strong>Euclidiana:</strong> Distância geométrica tradicional</li>
-                        <li><strong>k-means++:</strong> Inicialização inteligente dos centroides</li>
-                        <li><strong>Pureza:</strong> Métrica de qualidade do clustering</li>
-                    </ul>
-                </div>
-
-                <div class="doc-card">
-                    <h3><i class="fas fa-code"></i> Parâmetros de Filtragem</h3>
-                    <table>
-                        <tr>
-                            <th>Parâmetro</th>
-                            <th>Valor</th>
-                            <th>Descrição</th>
-                        </tr>
-                        <tr>
-                            <td>Comprimento mín.</td>
-                            <td>3 caracteres</td>
-                            <td>Palavras com menos caracteres são ignoradas</td>
-                        </tr>
-                        <tr>
-                            <td>Min Document Freq</td>
-                            <td>2 docs</td>
-                            <td>Termo deve aparecer em pelo menos 2 documentos</td>
-                        </tr>
-                        <tr>
-                            <td>Max DF Percent</td>
-                            <td>85%</td>
-                            <td>Termo não pode aparecer em mais de 85% dos docs</td>
-                        </tr>
-                        <tr>
-                            <td>Stopwords</td>
-                            <td>~40 palavras</td>
-                            <td>Artigos, preposições e palavras comuns removidas</td>
-                        </tr>
-                    </table>
-                </div>
-
-                <div class="doc-card">
-                    <h3><i class="fas fa-chart-line"></i> Interpretando Resultados</h3>
-                    <ul>
-                        <li><strong>Top Terms:</strong> Palavras mais relevantes do cluster</li>
-                        <li><strong>Pesos (números):</strong> Importância TF-IDF de cada termo</li>
-                        <li><strong>Pureza %:</strong> Porcentagem de documentos "corretos" no cluster</li>
-                        <li><strong>Pureza Geral:</strong> Média ponderada de todas as purezas</li>
-                        <li>Maior pureza = melhor separação por autor</li>
-                    </ul>
-                </div>
-
-                <div class="doc-card">
-                    <h3><i class="fas fa-info-circle"></i> Dataset Reuters C50</h3>
-                    <ul>
-                        <li><strong>Documentos:</strong> ~2.500 artigos de notícias</li>
-                        <li><strong>Autores:</strong> 50 jornalistas diferentes</li>
-                        <li><strong>Docs por autor:</strong> ~50 artigos cada</li>
-                        <li><strong>Idioma:</strong> Inglês</li>
-                        <li><strong>Formato:</strong> Texto plano (.txt)</li>
-                        <li><strong>Período:</strong> Anos 1996-1997</li>
-                    </ul>
-                </div>
-
-                <div class="doc-card">
-                    <h3><i class="fas fa-lightbulb"></i> Dicas de Uso</h3>
-                    <ul>
-                        <li>Use <strong>k=10 a 15</strong> para bons resultados iniciais</li>
-                        <li>Distância <strong>Cosseno</strong> é melhor para textos</li>
-                        <li>Aumente <strong>iterações</strong> se não convergir</li>
-                        <li>Maior <strong>pureza</strong> significa clusters mais homogêneos</li>
-                        <li>Baixa pureza pode indicar k inadequado</li>
-                        <li>Experimente com diferentes valores de k</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FOOTER -->
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2024 Simulador K-Means. Projeto educacional de leitura de dados.</p>
-            <p>Desenvolvido com <i class="fas fa-heart"></i> para fins acadêmicos.</p>
-        </div>
-    </footer>
-
-    <script src="js/app.js"></script>
+    <div class="container">
+        <h1>Simulador K-Means</h1>
+        <p>Redirecionando para a versão completa...</p>
+        <p>Se a página não carregar automaticamente em alguns segundos,</p>
+        <a href="simulador-completo.html">clique aqui para continuar</a>
+    </div>
 </body>
 </html>
