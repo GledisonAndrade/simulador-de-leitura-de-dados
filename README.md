@@ -446,4 +446,4 @@ Sugestões e melhorias são bem-vindas!
 
 **Desenvolvido para fins educacionais** 🎓
 
-Última atualização: 2024
+Última atualização: 2026
